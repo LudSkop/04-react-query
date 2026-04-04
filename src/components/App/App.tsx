@@ -77,6 +77,8 @@ import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import MovieModal from "../MovieModal/MovieModal";
 import Pagination from "../ReactPaginateComponent/ReactPaginateComponent";
 import { useMovies } from "../../hooks/useMovies";
+import { useEffect } from "react";
+import { useMemo } from "react";
 
 export default function App() {
   const [query, setQuery] = useState(""); // текст пошуку
@@ -84,10 +86,10 @@ export default function App() {
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
   // Хук для запиту
-  const { data, isLoading, isError } = useMovies(query, page);
+  const { data, isLoading, isError, isSuccess } = useMovies(query, page);
 
   // Фільми та загальна кількість сторінок
-  const movies = data?.results ?? [];
+  const movies = useMemo(() => data?.results ?? [], [data]);
   const totalPages = data?.total_pages ?? 0;
 
   const handleOpenModal = (movie: Movie) => {
@@ -96,12 +98,15 @@ export default function App() {
 
   const handleSearchSubmit = (searchQuery: string) => {
     if (!searchQuery) return;
-    setQuery(searchQuery); // зміна запиту автоматично перезапускає useQuery
-    setPage(1); // новий пошук починаємо з першої сторінки
-    if (movies.length === 0) {
+    setQuery(searchQuery);
+    setPage(1);
+  };
+  // useEffect — показує toast після успішного запиту без результатів
+  useEffect(() => {
+    if (isSuccess && movies.length === 0) {
       toast.error("No movies found for your search query");
     }
-  };
+  }, [isSuccess, movies]);
 
   return (
     <>
@@ -111,12 +116,12 @@ export default function App() {
       {isLoading && <Loader />}
       {isError && <ErrorMessage />}
 
-      {!isLoading && !isError && (
+      {!isLoading && isSuccess && (
         <>
           {totalPages > 1 && (
             <Pagination
-              totalPages={totalPages}
-              currentPage={page}
+              pageCount={totalPages}
+              forcePage={page}
               onPageChange={setPage}
             />
           )}

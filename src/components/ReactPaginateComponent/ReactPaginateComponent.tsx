@@ -26,23 +26,23 @@ interface ReactPaginateProps {
 }
 
 interface PaginationProps {
-  totalPages: number;
-  currentPage: number;
+  pageCount: number;
+  forcePage: number;
   onPageChange: (page: number) => void;
 }
 
 export default function ReactPaginateComponent({
-  totalPages,
-  currentPage,
+  pageCount,
+  forcePage,
   onPageChange,
 }: PaginationProps) {
   return (
     <ReactPaginate
-      pageCount={totalPages}
+      pageCount={pageCount}
       pageRangeDisplayed={5}
       marginPagesDisplayed={1}
       onPageChange={({ selected }) => onPageChange(selected + 1)}
-      forcePage={currentPage - 1}
+      forcePage={forcePage - 1}
       containerClassName={css.pagination}
       activeClassName={css.active}
       nextLabel="→"
